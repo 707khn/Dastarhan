@@ -76,7 +76,9 @@ h3{font-size:19px;line-height:1.2;margin:6px 0 2px;font-weight:800}
 .chk:last-child{border:0;padding-bottom:0}.chk:first-child{padding-top:0}
 .lbl{font-size:13px;color:var(--mut);margin:16px 0 6px;font-weight:700}
 .warnline{color:var(--bad);font-weight:700;font-size:14px}
-.price{font-size:clamp(36px,11vw,50px);font-weight:800;color:var(--ac);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.price{display:flex;justify-content:center;align-items:baseline;gap:8px;font-size:clamp(36px,11vw,50px);font-weight:800;color:var(--ac);white-space:nowrap;cursor:text}
+.price input{font:inherit;color:inherit;font-variant-numeric:tabular-nums;text-align:right;background:none;border:0;border-bottom:2px dashed var(--line);padding:0 2px;max-width:78%}
+.price input:focus{outline:none;border-bottom-color:var(--ac)}
 .lvl{text-align:center;font-size:14px;color:var(--mut);margin-top:10px}.lvl b{display:block;color:var(--ink);font-size:15px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acb);margin:6px 0 0}
 .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
@@ -366,13 +368,15 @@ const STEPS=[
 <div class="card"><div class="row"><span><b>Есть дети?</b><small>Детям порции меньше</small></span><label class="sw"><input type="checkbox" id="kids" ${S.kids?'checked':''} aria-label="Есть дети"><span></span></label></div>${S.kids?S.kidAges.map((g,i)=>`<div class="kid"><span>Ребёнок ${i+1}</span><div class="mini"><button data-a="k-${i}" aria-label="Младше">−</button><b>${g} ${plural(g,'год','года','лет')}</b><button data-a="k+${i}" aria-label="Старше">+</button>${S.kidAges.length>1?`<button data-a="kx${i}" aria-label="Убрать ребёнка">×</button>`:''}</div></div>`).join('')+(S.kidAges.length<6?'<button class="link" data-a="kadd">+ Добавить ребёнка</button>':''):''}</div>
 <div class="note"><b>Готовим на ${n} ${plural(n,'человека','человека','человек')}</b>Общее блюдо — ${pp} ${plural(pp,'порция','порции','порций')} за одну готовку</div>`},
 ()=>{head(3,'Приёмы пищи');const fam=people()>1;return `<h1>Какие приёмы пищи планируем?</h1><div class="card">${ML.map(m=>`<label class="chk"><span><b>${MN[m]}</b>${m==='s'?'<small>Фрукты, йогурт, курт, орехи</small>':''}</span><input type="checkbox" data-m="${m}" ${S.meals[m]?'checked':''}></label>`).join('')}</div>${on().length?'':'<p class="warnline">Выберите хотя бы один приём пищи</p>'}${fam&&on().length?`<div class="lbl">Семья</div><div class="card">${on().map(m=>`<label class="chk"><span>${SH[m]}</span><input type="checkbox" data-sh="${m}" ${S.shared[m]?'checked':''}></label>`).join('')}</div><div class="note">Общие приёмы готовим сразу на всех, остальное — одной порцией для вас</div>`:''}`},
-()=>{head(4,'Бюджет');return `<h1>Бюджет на неделю</h1><p class="sub">Не будем предлагать то, что в него не влезет</p><div class="card"><div class="price" id="bp">${tg(S.budget)}</div><div class="hint" id="bpp"></div><div class="lvl" id="blv"></div><input type="range" id="bud" min="5000" max="150000" step="1000" value="${S.budget}" aria-label="Бюджет на неделю, тенге"><div class="ends"><span>5 000 ₸</span><span>150 000 ₸</span></div></div><div id="bchk"></div>`},
+()=>{head(4,'Бюджет');return `<h1>Бюджет на неделю</h1><p class="sub">Не будем предлагать то, что в него не влезет</p><div class="card"><label class="price"><input id="bi" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${num(S.budget)}" style="width:${bw(num(S.budget))}em" aria-label="Бюджет на неделю, тенге"><span>₸</span></label><div class="hint">Нажмите на сумму, чтобы ввести свою</div><div class="hint" id="bpp"></div><div class="lvl" id="blv"></div><input type="range" id="bud" min="5000" max="150000" step="1000" value="${S.budget}" aria-label="Бюджет на неделю, тенге"><div class="ends"><span>5 000 ₸</span><span>150 000 ₸</span></div></div><div id="bchk"></div>`},
 ()=>{head(5,'Аллергии');return `<h1>Есть аллергии?</h1><p class="sub">Эти продукты не появятся ни в одном блюде</p><div class="grid">${ALL.map(([id,t,c])=>`<button class="tile ${S.allergy.includes(id)?'on':''}" data-al="${id}" aria-pressed="${S.allergy.includes(id)}">${dot(c)}${t}</button>`).join('')}</div>`},
 ()=>{head(6,'Стоп-продукты');const all=[...STOP.map(x=>x[0]),...S.stop.filter(x=>!STOPMAP[x])];return `<h1>Что не готовим?</h1><p class="sub">Продукты, которые вы просто не любите. Аллергии уже учли отдельно.</p><form class="add" id="sf"><input id="si" placeholder="Например, баклажаны" maxlength="30" autocomplete="off" enterkeyhint="done" aria-label="Продукт, который не готовим"><button aria-label="Добавить">+</button></form><div class="lbl">Часто исключают</div><div class="chips">${all.map(x=>`<button class="chip ${S.stop.includes(x)?'on':''}" data-st="${esc(x)}" aria-pressed="${S.stop.includes(x)}">${S.stop.includes(x)?'× ':'+ '}${esc(x)}</button>`).join('')}</div><p class="hint" style="margin-top:14px">${S.stop.length?'Исключено: '+S.stop.length:'Нет ограничений — можно пропустить'}</p>`},
 ()=>{head(7,'Кухня');return `<h1>Что есть на кухне?</h1><p class="sub">Отметьте всё, чем реально готовите. Рецепты подберём только под это.</p><div class="grid">${KIT.map(([id,t,p])=>`<button class="tile ${S.kitchen.includes(id)?'on':''}" data-kt="${id}" aria-pressed="${S.kitchen.includes(id)}"><svg viewBox="0 0 28 28" aria-hidden="true"><g class="ln">${p}</g></svg>${t}</button>`).join('')}</div>${S.kitchen.length?'':'<p class="warnline">Отметьте хотя бы что-то одно</p>'}`}
 ];
+const bw=v=>Math.max(2.2,(v.replace(/\D/g,'').length*.64+(v.match(/\s/g)||[]).length*.28+.15)).toFixed(2);
+const fitW=el=>{el.style.width=bw(el.value)+'em'};
 function budgetInfo(){const pp=people(),per=S.budget/pp,full=weekCostWith(false),low=weekCostWith(true);
- $('#bp').textContent=tg(S.budget);$('#bpp').textContent='≈ '+tg(per)+' на человека в неделю';
+ const bi=$('#bi');if(bi&&document.activeElement!==bi){bi.value=num(S.budget);fitW(bi)}$('#bpp').textContent='≈ '+tg(per)+' на человека в неделю';
  const lv=per>=20000?['С запасом','Рыба, свежие овощи и фрукты, любые блюда']:per>=10000?['Сбалансированно','Мясо почти каждый день, сезонные овощи']:['Экономно','Крупы, курица, домашняя выпечка'];
  $('#blv').innerHTML=`<b>${lv[0]}</b>${lv[1]}`;
  const st=S.budget>=full?['good','Хороший бюджет','Меню на неделю обойдётся примерно в '+tg(full)]:S.budget>=low?['mid','Уложимся','Подберём блюда подешевле — около '+tg(low)+' вместо '+tg(full)]:['bad','Маловато','Даже экономное меню стоит около '+tg(low)+'. Можно убрать перекусы или увеличить бюджет.'];
@@ -513,15 +517,16 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.g){if(t.checked)S.got[d.g]=true;else delete S.got[d.g];return render(true)}
  if(d.xg){const x=S.extra[+d.xg];if(x)x.g=t.checked;return render(true)}
  if(t.id==='bud'){S.budget=+t.value;save()}
+ if(t.id==='bi'){if(!(S.budget>0))S.budget=DEF.budget;t.value=num(S.budget);fitW(t);budgetInfo();save()}
 });
-document.addEventListener('input',e=>{if(e.target.id==='bud'){S.budget=+e.target.value;budgetInfo()}if(e.target.id==='rqi'){S.q=e.target.value;drawRecipes();save()}});
+document.addEventListener('input',e=>{if(e.target.id==='bud'){S.budget=+e.target.value;budgetInfo()}if(e.target.id==='bi'){const t=e.target,d=t.value.replace(/\D/g,'').slice(0,8),v=+d;t.value=d?num(v):'';fitW(t);if(v>0){S.budget=v;const r=$('#bud');if(r)r.value=Math.min(150000,Math.max(5000,v));budgetInfo();save()}}if(e.target.id==='rqi'){S.q=e.target.value;drawRecipes();save()}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
  if(f.id==='sf'){let v=$('#si').value.trim().replace(/\s+/g,' ');if(!v)return;v=v[0].toUpperCase()+v.slice(1);const ex=[...STOP.map(x=>x[0]),...S.stop].find(x=>x.toLowerCase()===v.toLowerCase())||v;if(!S.stop.includes(ex))S.stop.push(ex);render(true);const i=$('#si');if(i)i.focus()}
  if(f.id==='rq'){const i=$('#rqi');if(i)i.blur();return}
  if(f.id==='pf'){const n=f.dataset.n,v=Math.round(parseFloat(String($('#pi').value).replace(',','.')));if(!(v>0)){toast('Введите цену больше нуля');return}S.prices[n]=Math.min(v,1000000);closeSheet();toast('Цена сохранена');render(true);return}
  if(f.id==='xf'){const v=$('#xi').value.trim();if(!v)return;S.extra.push({n:v.slice(0,40),g:false});render(true);const i=$('#xi');if(i)i.focus()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();if(e.key==='Enter'&&e.target.id==='bi')e.target.blur()});
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;if(S.screen>=8)render(true)});
 addEventListener('appinstalled',()=>{bip=null;S.hideInst=true;save()});
 if(!inFrame&&'serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
