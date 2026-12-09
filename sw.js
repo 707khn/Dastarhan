@@ -1,5 +1,5 @@
 // «Дастархан»: офлайн-кэш приложения
-const CACHE = 'dastarhan-v2';
+const CACHE = 'dastarhan-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -39,6 +39,10 @@ self.addEventListener('fetch', e => {
   }
   // Свои файлы: из кэша, иначе из сети
   if (url.origin === self.location.origin) {
-    e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      // фото блюд и прочее сохраняем, чтобы работало без интернета
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+      return res;
+    })));
   }
 });

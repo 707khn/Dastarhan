@@ -210,6 +210,10 @@ button:focus-visible,summary:focus-visible,.chk:has(input:focus-visible),.li:has
 .fl{flex-wrap:nowrap;overflow-x:auto;margin:12px -18px;padding:2px 18px;scrollbar-width:none}.fl::-webkit-scrollbar{display:none}.fl .chip{flex:none}
 .rcp{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;cursor:pointer;padding:10px;margin-bottom:10px}
 .pic.thumb{width:84px;height:62px;margin:0;border-radius:12px;flex:none}
+.cred{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.45;color:var(--mut)}.cred a{color:var(--ac)}
+.ph{position:relative;overflow:hidden;background:var(--line)}
+.ph:not(.thumb){height:auto;aspect-ratio:16/9}
+.ph>svg,.ph>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rb2{flex:1}.rb2 b{display:block;font-size:15px;line-height:1.25}.rb2 small{display:block;color:var(--mut);font-size:12px;margin:2px 0 4px}
 .rcp .r{text-align:right;white-space:nowrap;flex:none}.rcp .r b{display:block;color:var(--ac);font-size:14px}.rcp .r small{font-size:11px;color:var(--mut)}
 input[type=search]{-webkit-appearance:none;appearance:none}
@@ -346,11 +350,14 @@ const weekCost=()=>[0,1,2,3,4,5,6].reduce((a,i)=>a+dayCost(i),0);
 function weekCostWith(cheap){const c=S.cheap,w=S.swaps;S.cheap=cheap;S.swaps={};const r=weekCost();S.cheap=c;S.swaps=w;return r}
 function shop(){const m=new Map();for(let i=0;i<7;i++)for(const k of on()){const d=dish(k,i),f=pFor(k);for(const [n,q] of d.i)m.set(n,(m.get(n)||0)+q*f)}return [...m].map(([n,q])=>({n,q,c:icost(n,q),cat:P[n]?P[n][2]:'g'}))}
 const dot=c=>`<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="${c}"/><circle cx="10" cy="10" r="3.5" fill="#fff" opacity=".45"/></svg>`;
-function plate(d,cls){const h=hash(d.n),bg={b:'#fff1d0',l:'#dff1e6',s:'#fde6dc',d:'#e2eee8'}[d.m];
+// Фото блюд: имя блюда → [файл, автор, лицензия, страница источника]. Пусто — рисуем тарелку.
+const PH={};
+function plate(d,cls){const ph=PH[d.n];if(ph)return `<div class="pic ph${cls?' '+cls:''}">${plateSvg(d,'')}<img src="${ph[0]}" alt="" loading="lazy" decoding="async" onerror="this.remove()"></div>`;return plateSvg(d,cls)}
+function plateSvg(d,cls){const h=hash(d.n),bg={b:'#fff1d0',l:'#dff1e6',s:'#fde6dc',d:'#e2eee8'}[d.m];
  const it=d.i.filter(([n])=>!/Масло подсолнечное|Сахар|Томатная паста/.test(n)).map(([n,q])=>[n,P[n]&&P[n][1]==='шт'?q*60:q]).sort((a,b)=>b[1]-a[1]).slice(0,6);
  let g='';it.forEach(([n,q],k)=>{const ang=k/Math.max(1,it.length-1)*Math.PI*2+(h%628)/100,rr=k?48:0,x=200+Math.cos(ang)*rr*1.4,y=79+Math.sin(ang)*rr*.46,s=Math.max(15,Math.min(k?27:36,Math.sqrt(q)*2.5)),c=COL[n]||'#d9b38c';
   g+=`<ellipse cx="${x.toFixed(1)}" cy="${(y+3).toFixed(1)}" rx="${(s*1.3).toFixed(1)}" ry="${(s*.66).toFixed(1)}" fill="#000" opacity=".08"/><ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(s*1.3).toFixed(1)}" ry="${(s*.64).toFixed(1)}" fill="${c}" stroke="#000" stroke-opacity=".08" stroke-width="1.5"/><ellipse cx="${(x-s*.4).toFixed(1)}" cy="${(y-s*.22).toFixed(1)}" rx="${(s*.38).toFixed(1)}" ry="${(s*.15).toFixed(1)}" fill="#fff" opacity=".5"/>`});
- return `<svg class="pic${cls?' '+cls:''}" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="${bg}"/><ellipse cx="200" cy="92" rx="126" ry="48" fill="#000" opacity=".07"/><ellipse cx="200" cy="80" rx="124" ry="51" fill="#fff"/><ellipse cx="200" cy="80" rx="98" ry="38" fill="#f3f1ec"/>${g}<rect x="338" y="26" width="7" height="102" rx="3.5" fill="#c4ccc6"/><path d="M54 26v30M61 26v30M68 26v30M54 56q7 9 14 0M61 62v66" stroke="#c4ccc6" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`}
+ return `<svg class="${cls===''?'':'pic'+(cls?' '+cls:'')}" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="${bg}"/><ellipse cx="200" cy="92" rx="126" ry="48" fill="#000" opacity=".07"/><ellipse cx="200" cy="80" rx="124" ry="51" fill="#fff"/><ellipse cx="200" cy="80" rx="98" ry="38" fill="#f3f1ec"/>${g}<rect x="338" y="26" width="7" height="102" rx="3.5" fill="#c4ccc6"/><path d="M54 26v30M61 26v30M68 26v30M54 56q7 9 14 0M61 62v66" stroke="#c4ccc6" stroke-width="5" stroke-linecap="round" fill="none"/></svg>`}
 let tt=null;function toast(m){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.append(el)}el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2400)}
 function sheet(html){let el=$('#sheet');if(!el){el=document.createElement('div');el.id='sheet';el.className='sheet';document.body.append(el)}el.innerHTML=`<div class="sh-bg" data-shclose="1"></div><div class="sh-card" role="dialog" aria-modal="true">${html}</div>`;el.classList.add('on');const i=el.querySelector('input');if(i)setTimeout(()=>{try{i.focus();i.select()}catch(_){}},60)}
 function closeSheet(){const el=$('#sheet');if(el){el.classList.remove('on');el.innerHTML=''}}
@@ -443,6 +450,7 @@ function settings(){const fav=Object.keys(S.fav).filter(k=>S.fav[k]),ban=Object.
  <h2>Приложение на телефоне</h2><div class="card howto">${bip?'<button class="btn" data-install="1">Установить приложение</button>':''}${standalone?'<p><b>Приложение уже установлено.</b> Оно работает и без интернета.</p>':'<p><b>iPhone:</b> откройте сайт в Safari, нажмите «Поделиться» и выберите «На экран „Домой“».</p><p><b>Android:</b> в Chrome откройте меню ⋮ и выберите «Установить приложение».</p>'}${inFrame?'<p class="mut">Установка доступна, когда приложение открыто по собственному адресу.</p>':''}</div>
  <h2>Мои цены</h2>${own.length?`<div class="card list">${own.map(n=>`<div class="set2"><span>${esc(n)}<small class="mut" style="display:block">${tg(S.prices[n])} за ${P[n]&&P[n][1]==='шт'?'1 шт':'1 '+(P[n]?P[n][1]:'кг')}</small></span><button class="ghost sm" data-price="${esc(n)}">Изменить</button></div>`).join('')}</div><button class="ghost" data-preall="1" style="margin-bottom:12px">Вернуть средние цены</button>`:'<p class="mut">Пока везде средние цены. Укажите свои в списке покупок — нажмите на сумму у товара.</p>'}
  <h2>О ценах</h2><div class="card"><p class="small">Цены примерные, в тенге. Говядина, курица, молоко, кефир, яйца, крупы, мука и основные овощи — по средним ценам Бюро национальной статистики РК за лето 2026 года, остальное — оценка по рознице. В вашем магазине цены могут отличаться.</p></div>
+ ${Object.keys(PH).length?`<h2>Фото блюд</h2><div class="card"><p class="small mut">Фотографии с Wikimedia Commons, по свободным лицензиям. Нажмите, чтобы открыть источник.</p><ul class="cred">${Object.entries(PH).map(([n,p])=>`<li><a href="${p[3]}" target="_blank" rel="noopener">${esc(n)}</a> — ${esc(p[1]||'автор не указан')}, ${esc(p[2])}</li>`).join('')}</ul></div>`:''}
  <button class="ghost" data-reset="1">Начать заново</button>`}
 
 // ---------- Таймер ----------
